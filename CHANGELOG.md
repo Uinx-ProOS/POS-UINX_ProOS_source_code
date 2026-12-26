@@ -1,16 +1,10 @@
 # ProOS Changelog
 
-## v1.0-rc1 (2026-12-26)
-- Added 80 new kernel & userspace modules (160 C/H files):
-  - `kernel/mm2/` (`buddy64`, `vma64`, `pagecache64`, `pgfault64`, `zswap64`, `numa64`, `kmempool64`, `tlb64`)
-  - `kernel/sched/` (`cfs64`, `rt64`, `rwlock64`, `condvar64`, `waitq64`, `workq64`, `hrtimer64`, `cpuidle64`)
-  - `kernel/io/` (`blk_mq64`, `dma64`, `chardev64`, `pcie_ecam64`, `usb_xhci64`, `virtio_blk64`, `virtio_console64`, `evdev64`)
-  - `kernel/sec/` (`aes128` FIPS 197, `cap64`, `seccomp64`, `acl64`, `hmac_sha256`, `pbkdf2_sha256`, `gcm_ghash`, `keyring64`)
-  - `kernel/vfs2/`, `kernel/net4/`, `kernel/debug/`, `kernel/boot2/`
-  - `user/services/` (8 modules) and `user/libs/` (8 modules incl. `ringbuf64`)
-- Added real USB/disk install utilities in `user/install_tools/`:
-  - `gpttool`, `mkfs.fat32`, `mkfs.ext2`, `proinstall`, `pro_sysutils`
-- Moved welcome banner to init system (`tools/prinit/include/prinit_banner.h`, `user/etc/proos_motd`) with `psh $ ` shell prompt.
-- Updated repository layout to **133 directories, 726 files** (prior to release cleanup).
+## v1.0-rc3 (2026-12-26)
+- Added `kernel/virt/` (6 modules): `cpuid64`, `msr64`, `mp_boot64`, `tsc64`, `fpu_sse64`, `apic_timer64`.
+- Added `kernel/posix/` (8 modules): `errno_map64`, `time_spec64`, `stat_mode64`, `poll_select64`, `rlimit64`, `uname64`, `dirent64`, `term_line64`.
+- Added `user/tools/` (4 modules): `phash64`, `psort64`, `pdiff64`, `pcalc64`.
+- Follows `kernel/memprot/` (8) + `tools/tc2/` (8) and removal of `tools/pvem/`.
 
-## v0.9-rc1
+## v1.0-rc1
+- Added 80 kernel/userspace modules, `user/install_tools/`, and init-owned welcome banner with `psh $ `.
