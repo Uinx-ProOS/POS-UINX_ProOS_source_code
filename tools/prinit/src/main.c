@@ -1,3 +1,4 @@
+#include "prinit_banner.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -19,6 +20,8 @@ static void usage(void) {
 }
 
 int main(int argc, char **argv) {
+    prinit_print_welcome();
+
     pr_log_init(DEFAULT_LOG);
     if (argc < 2) { usage(); return 0; }
     const char *cmd = argv[1];

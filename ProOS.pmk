@@ -100,3 +100,16 @@ install:
 
 clean:
 	rm -rf build/stage1 build/proos build/mods_obj
+
+install_tools:
+	$(HOST_CC) $(HOST_CFLAGS) -Iuser/install_tools/common user/install_tools/common/pro_gpt.c user/install_tools/gpttool.c -o build/host_tool/gpttool
+	$(HOST_CC) $(HOST_CFLAGS) -Iuser/install_tools/common user/install_tools/mkfs_fat32.c -o build/host_tool/mkfs.fat32
+	$(HOST_CC) $(HOST_CFLAGS) -Iuser/install_tools/common user/install_tools/mkfs_ext2.c -o build/host_tool/mkfs.ext2
+	$(HOST_CC) $(HOST_CFLAGS) -Iuser/install_tools/common user/install_tools/common/pro_gpt.c user/install_tools/proinstall.c -o build/host_tool/proinstall
+	$(HOST_CC) $(HOST_CFLAGS) -Iuser/install_tools/common user/install_tools/pro_sysutils.c -o build/host_tool/pro_sysutils
+
+check_rc1:
+	for f in kernel/mm2/buddy64.c kernel/mm2/vma64.c kernel/sec/aes128.c user/libs/ringbuf64.c; do \
+		[ -f "$$f" ] && $(HOST_CC) $(HOST_CFLAGS) -Ikernel/include -Iuser/include -c "$$f" -o /dev/null || exit 1; \
+	done
+	@echo "[ProOS 1.0-rc1] Core check OK"

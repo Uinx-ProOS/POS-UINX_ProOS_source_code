@@ -1,0 +1,19 @@
+# ProOS Install Tools Suite (GPL-3.0-or-later)
+HOST_CC ?= cc
+HOST_CFLAGS ?= -O2 -Wall -Wextra -Werror -fstack-protector-strong -D_FORTIFY_SOURCE=2
+
+all: build test
+
+build:
+	mkdir -p bin
+	$(HOST_CC) $(HOST_CFLAGS) -Icommon common/pro_gpt.c gpttool.c -o bin/gpttool
+	$(HOST_CC) $(HOST_CFLAGS) -Icommon mkfs_fat32.c -o bin/mkfs.fat32
+	$(HOST_CC) $(HOST_CFLAGS) -Icommon mkfs_ext2.c -o bin/mkfs.ext2
+	$(HOST_CC) $(HOST_CFLAGS) -Icommon common/pro_gpt.c proinstall.c -o bin/proinstall
+	$(HOST_CC) $(HOST_CFLAGS) -Icommon pro_sysutils.c -o bin/pro_sysutils
+
+test: build
+	./bin/proinstall --selftest
+
+clean:
+	rm -rf bin
