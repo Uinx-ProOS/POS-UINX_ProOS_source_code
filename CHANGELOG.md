@@ -14,4 +14,3 @@
 - Updated repository layout to **133 directories, 726 files** (prior to release cleanup).
 
 ## v0.9-rc1
-- Initial public GPL-3.0 release (`Proel`, native toolchain, `pvem` v0.1.0, `psh` + coreutils).
