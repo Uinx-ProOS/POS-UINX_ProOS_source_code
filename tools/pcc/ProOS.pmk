@@ -1,0 +1,31 @@
+# ProOS pcc Build File (GPL-3.0-or-later)
+CC ?= pcc
+HOST_CC ?= cc
+CFLAGS ?= -O2 -Wall -Wextra -fstack-protector-strong -D_FORTIFY_SOURCE=2 -Iinclude
+PCC_SRC = src/util.c src/ast.c src/preproc.c src/lexer.c src/parser.c src/codegen.c src/main.c
+
+all: pcc pcpp prust pgo
+
+pcc:
+	mkdir -p ../../build
+	$(HOST_CC) $(CFLAGS) $(PCC_SRC) -o ../../build/pcc
+
+pcpp:
+	mkdir -p ../../build
+	$(HOST_CC) -O2 -Wall -Wextra pcpp/main.c -o ../../build/pcpp
+
+prust:
+	mkdir -p ../../build
+	$(HOST_CC) -O2 -Wall -Wextra prust/main.c -o ../../build/prust
+
+pgo:
+	mkdir -p ../../build
+	$(HOST_CC) -O2 -Wall -Wextra pgo/main.c -o ../../build/pgo
+
+check_ext:
+	$(HOST_CC) -O2 -Wall -Wextra -Werror -c -Iinclude -I../include src/ir64.c src/pp64.c src/ssa64.c src/typecheck64.c src/selfhost_globals.c ../tc/*.c
+	rm -f *.o
+	@echo "[PASS] pcc/tc extended modules compiled cleanly"
+
+clean:
+	rm -f ../../build/pcc ../../build/pcpp ../../build/prust ../../build/pgo *.o

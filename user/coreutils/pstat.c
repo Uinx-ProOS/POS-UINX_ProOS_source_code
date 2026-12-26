@@ -1,0 +1,5 @@
+#include <stdio.h>
+#include <string.h>
+#include <sys/stat.h>
+static void help(void){puts("Usage: pstat [OPTION]... FILE...\nDisplay file status.\n  -t, --terse  print the information in terse form\n      --help   display this help and exit\n      --version  output version information and exit");}
+int main(int argc,char **argv){int terse=0,nf=0,rc=0;const char *fs[64];for(int i=1;i<argc;i++){const char *a=argv[i];if(!strcmp(a,"--help")){help();return 0;}else if(!strcmp(a,"--version")){puts("pstat (ProOS coreutils) 0.4.0-gnu");return 0;}else if(!strcmp(a,"-t")||!strcmp(a,"--terse"))terse=1;else if(nf<64)fs[nf++]=a;}if(!nf){fprintf(stderr,"pstat: missing operand\n");return 1;}for(int i=0;i<nf;i++){struct stat st;if(stat(fs[i],&st)!=0){fprintf(stderr,"pstat: cannot stat '%s'\n",fs[i]);rc=1;continue;}if(terse)printf("%s %lld %o %ld %ld\n",fs[i],(long long)st.st_size,(unsigned)(st.st_mode&07777),(long)st.st_uid,(long)st.st_gid);else printf("  File: %s\n  Size: %lld\tMode: %04o\tLinks: %lu\n",fs[i],(long long)st.st_size,(unsigned)(st.st_mode&07777),(unsigned long)st.st_nlink);}return rc;}

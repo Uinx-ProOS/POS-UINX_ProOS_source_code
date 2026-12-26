@@ -1,0 +1,17 @@
+# ProOS ptlibc Build File (GPL-3.0-or-later)
+HOST_CC ?= cc
+HOST_AR ?= ar
+CFLAGS ?= -O2 -ffreestanding -fno-builtin -fno-stack-protector -Wall -Wextra -Iinclude
+OUT = ../../build/ptlibc
+
+all:
+	mkdir -p $(OUT) $(OUT)/include
+	cp -f include/*.h $(OUT)/include/
+	$(HOST_CC) $(CFLAGS) -c src/string.c -o $(OUT)/string.o
+	$(HOST_CC) $(CFLAGS) -c src/stdio.c -o $(OUT)/stdio.o
+	$(HOST_CC) $(CFLAGS) -c src/stdlib.c -o $(OUT)/stdlib.o
+	$(HOST_CC) $(CFLAGS) -c src/unistd.c -o $(OUT)/unistd.o
+	$(HOST_AR) rcs $(OUT)/libptlibc.a $(OUT)/string.o $(OUT)/stdio.o $(OUT)/stdlib.o $(OUT)/unistd.o
+
+clean:
+	rm -rf $(OUT)

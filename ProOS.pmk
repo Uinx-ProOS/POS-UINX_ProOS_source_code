@@ -1,0 +1,102 @@
+# ProOS 1.0 Root Build File (GPL-3.0-or-later)
+HOST_CC ?= cc
+HOST_AR ?= ar
+HOST_CFLAGS ?= -O2 -Wall -Wextra -fstack-protector-strong -D_FORTIFY_SOURCE=2
+
+TARGET ?= uinx-pro-x64-pelf
+EFI_TARGET ?= uinx-win-pe
+
+PROOS_MAKE    := ./build/host_tool/pmake
+PROOS_CC      := ./build/host_tool/pcc
+PROOS_AS      := ./build/host_tool/pas
+PROOS_LD      := ./build/host_tool/pld
+PROOS_NM      := ./build/host_tool/pnm
+PROOS_OBJDUMP := ./build/host_tool/pobjdump
+PROOS_PVEM    := ./build/host_tool/pvem
+
+all: host_tool stage1 build
+
+host_tool:
+	mkdir -p build/host_tool build/host_tool/ptlibc/include
+	$(HOST_CC) $(HOST_CFLAGS) -Itools/pmake/include tools/pmake/src/vars.c tools/pmake/src/parser.c tools/pmake/src/exec.c tools/pmake/src/main.c -o build/host_tool/pmake
+	$(HOST_CC) $(HOST_CFLAGS) -Itools/pcc/include tools/pcc/src/util.c tools/pcc/src/ast.c tools/pcc/src/preproc.c tools/pcc/src/lexer.c tools/pcc/src/parser.c tools/pcc/src/codegen.c tools/pcc/src/main.c -o build/host_tool/pcc
+	$(HOST_CC) $(HOST_CFLAGS) tools/pcc/pcpp/main.c -o build/host_tool/pcpp
+	$(HOST_CC) $(HOST_CFLAGS) tools/pcc/prust/main.c -o build/host_tool/prust
+	$(HOST_CC) $(HOST_CFLAGS) tools/pcc/pgo/main.c -o build/host_tool/pgo
+	$(HOST_CC) $(HOST_CFLAGS) -Itools/pbin/include tools/pbin/pas/src/util.c tools/pbin/pas/src/symtab.c tools/pbin/pas/src/expr.c tools/pbin/pas/src/encoder.c tools/pbin/pas/src/parser.c tools/pbin/pas/src/writers.c tools/pbin/pas/src/main.c -o build/host_tool/pas
+	$(HOST_CC) $(HOST_CFLAGS) -Itools/pbin/include tools/pbin/src/pbin_common.c tools/pbin/src/pld.c -o build/host_tool/pld
+	$(HOST_CC) $(HOST_CFLAGS) -Itools/pbin/include tools/pbin/src/pbin_common.c tools/pbin/src/pnm.c -o build/host_tool/pnm
+	$(HOST_CC) $(HOST_CFLAGS) -Itools/pbin/include tools/pbin/src/pbin_common.c tools/pbin/src/pobjdump.c -o build/host_tool/pobjdump
+	$(HOST_CC) $(HOST_CFLAGS) -Itools/pautobuilder/include tools/pautobuilder/src/util.c tools/pautobuilder/src/autoscan.c tools/pautobuilder/src/autoconf.c tools/pautobuilder/src/automake.c tools/pautobuilder/src/configure.c tools/pautobuilder/src/builder.c tools/pautobuilder/src/main.c -o build/host_tool/pautobuilder
+	$(HOST_CC) $(HOST_CFLAGS) -Itools/pvem/include tools/pvem/src/pvem_mem.c tools/pvem/src/pvem_dev.c tools/pvem/src/pvem_cpu.c tools/pvem/src/pvem_loader.c tools/pvem/src/pvem_main.c -o build/host_tool/pvem
+	cp -f tools/ptlibc/include/*.h build/host_tool/ptlibc/include/
+	$(HOST_CC) -O2 -ffreestanding -fno-builtin -fno-stack-protector -Itools/ptlibc/include -c tools/ptlibc/src/string.c -o build/host_tool/ptlibc/string.o
+	$(HOST_CC) -O2 -ffreestanding -fno-builtin -fno-stack-protector -Itools/ptlibc/include -c tools/ptlibc/src/stdlib.c -o build/host_tool/ptlibc/stdlib.o
+	$(HOST_CC) -O2 -ffreestanding -fno-builtin -fno-stack-protector -Itools/ptlibc/include -c tools/ptlibc/src/stdio.c -o build/host_tool/ptlibc/stdio.o
+	$(HOST_CC) -O2 -ffreestanding -fno-builtin -fno-stack-protector -Itools/ptlibc/include -c tools/ptlibc/src/unistd.c -o build/host_tool/ptlibc/unistd.o
+	$(HOST_AR) rcs build/host_tool/libptlibc.a build/host_tool/ptlibc/string.o build/host_tool/ptlibc/stdlib.o build/host_tool/ptlibc/stdio.o build/host_tool/ptlibc/unistd.o
+
+stage1:
+	mkdir -p build/stage1
+	$(PROOS_CC) --version
+	$(PROOS_CC) --target=$(TARGET) -m64 -dumpmachine
+	$(PROOS_CC) --target=$(EFI_TARGET) -m64 -dumpmachine
+	printf 'int _start(void) { return 0; }\n' > build/stage1/probe_x64.c
+	$(PROOS_CC) --target=$(TARGET) -m64 -S build/stage1/probe_x64.c -o build/stage1/probe_proos.asm
+	$(PROOS_CC) --target=$(EFI_TARGET) -m64 -S build/stage1/probe_x64.c -o build/stage1/probe_efi.asm
+	$(PROOS_AS) --version
+	$(PROOS_LD) --version
+	$(PROOS_NM) --version
+	$(PROOS_OBJDUMP) --version
+
+build:
+	mkdir -p build/proos build/proos/obj build/proos/asm
+	printf 'int add_one(int x) { return x + 1; }\n' > build/proos/libmath.c
+	printf 'int _start(void) { int r = 41; return r + 1; }\n' > build/proos/prinit_min.c
+	printf 'int _start(void) { int v = 0; return v; }\n' > build/proos/psh_min.c
+	printf 'int _start(void) { return 0; }\n' > build/proos/proel_stub.c
+	$(PROOS_CC) --target=$(TARGET) -m64 -S build/proos/libmath.c -o build/proos/asm/libmath.asm
+	$(PROOS_CC) --target=$(TARGET) -m64 -S build/proos/prinit_min.c -o build/proos/asm/prinit_min.asm
+	$(PROOS_CC) --target=$(TARGET) -m64 -S build/proos/psh_min.c -o build/proos/asm/psh_min.asm
+	$(PROOS_CC) --target=$(TARGET) -m64 -S build/proos/proel_stub.c -o build/proos/asm/proel_stub.asm
+	$(PROOS_CC) --target=uinx-pro-pelf -m32 -c build/proos/libmath.c -o build/proos/obj/libmath.o
+	$(PROOS_CC) --target=uinx-pro-pelf -m32 -c build/proos/prinit_min.c -o build/proos/obj/prinit_min.o
+	$(PROOS_CC) --target=uinx-pro-pelf -m32 -c build/proos/psh_min.c -o build/proos/obj/psh_min.o
+	$(PROOS_CC) --target=uinx-pro-pelf -m32 -c build/proos/proel_stub.c -o build/proos/obj/proel_stub.o
+	$(PROOS_LD) -f pelf -t exec -T 0x100000 -o build/proos/prinit.pelf build/proos/obj/prinit_min.o build/proos/obj/libmath.o
+	$(PROOS_LD) -f pelf -t exec -T 0x200000 -o build/proos/psh.pelf build/proos/obj/psh_min.o
+	$(PROOS_LD) -f pelf -t kern -T 0x100000 -o build/proos/proel_stub.pelf build/proos/obj/proel_stub.o
+	$(PROOS_NM) build/proos/prinit.pelf
+	$(PROOS_OBJDUMP) -h build/proos/prinit.pelf
+	ls -lh build/proos/*.pelf
+
+pvem_test: host_tool
+	$(PROOS_PVEM) --selftest -r
+
+check_mods:
+	mkdir -p build/mods_obj
+	$(HOST_CC) -O2 -Wall -Wextra -Werror -c -Ikernel/include -Itools/include -Iuser/include kernel/adv/*.c kernel/sys/*.c kernel/net2/*.c kernel/net3/*.c kernel/fs2/*.c kernel/xv6/*.c tools/tc/*.c user/libpro/*.c user/runtime/*.c user/sysd/*.c user/utils2/*.c user/psh_v2/*.c
+	rm -f *.o
+	@echo "[PASS] check_mods compiled cleanly"
+
+host_tests:
+	mkdir -p build build/user
+	TARGET="$(TARGET)" HOST_CC="$(HOST_CC)" $(PROOS_MAKE) -C plibc -f ProOS.pmk
+	TARGET="$(TARGET)" HOST_CC="$(HOST_CC)" $(PROOS_MAKE) -C proel -f ProOS.pmk
+	TARGET="$(TARGET)" HOST_CC="$(HOST_CC)" $(PROOS_MAKE) -C kernel -f ProOS.pmk
+	[ -f boot/prboot/ProOS.pmk ] && TARGET="$(TARGET)" EFI_TARGET="$(EFI_TARGET)" HOST_CC="$(HOST_CC)" $(PROOS_MAKE) -C boot/prboot -f ProOS.pmk test || true
+	TARGET="$(TARGET)" HOST_CC="$(HOST_CC)" $(PROOS_MAKE) -C user -f ProOS.pmk
+	HOST_CC="$(HOST_CC)" $(PROOS_MAKE) -C tools/prinit -f ProOS.pmk
+	HOST_CC="$(HOST_CC)" $(PROOS_MAKE) -C tools/ppy3 -f ProOS.pmk
+	HOST_CC="$(HOST_CC)" $(PROOS_MAKE) -C tools/pvem -f ProOS.pmk
+	[ -f pbug/ProOS.pmk ] && HOST_CC="$(HOST_CC)" $(PROOS_MAKE) -C pbug -f ProOS.pmk || true
+	$(PROOS_PVEM) --selftest
+
+install:
+	mkdir -p "${DESTDIR:-}${PREFIX:-/usr/local}/bin" "${DESTDIR:-}${PREFIX:-/usr/local}/lib" "${DESTDIR:-}${PREFIX:-/usr/local}/include/ptlibc"
+	cp -f build/host_tool/pmake build/host_tool/pcc build/host_tool/pcpp build/host_tool/prust build/host_tool/pgo build/host_tool/pas build/host_tool/pld build/host_tool/pnm build/host_tool/pobjdump build/host_tool/pautobuilder build/host_tool/pvem "${DESTDIR:-}${PREFIX:-/usr/local}/bin/"
+	cp -f build/host_tool/libptlibc.a "${DESTDIR:-}${PREFIX:-/usr/local}/lib/"
+	cp -f build/host_tool/ptlibc/include/*.h "${DESTDIR:-}${PREFIX:-/usr/local}/include/ptlibc/"
+
+clean:
+	rm -rf build/stage1 build/proos build/mods_obj

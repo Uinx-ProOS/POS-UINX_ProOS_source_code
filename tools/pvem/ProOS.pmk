@@ -1,0 +1,16 @@
+# Pro Virtual Emulator (pvem) Build File (GPL-3.0-or-later)
+HOST_CC ?= cc
+CFLAGS ?= -O2 -Wall -Wextra -Werror -Iinclude
+SRC = src/pvem_mem.c src/pvem_dev.c src/pvem_cpu.c src/pvem_loader.c src/pvem_main.c
+
+all: pvem
+
+pvem:
+	mkdir -p ../../build
+	$(HOST_CC) $(CFLAGS) $(SRC) -o ../../build/pvem
+
+test: pvem
+	../../build/pvem --selftest -r
+
+clean:
+	rm -f ../../build/pvem pvem

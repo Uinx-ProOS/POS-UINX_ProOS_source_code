@@ -1,0 +1,12 @@
+CC ?= pcc
+HOST_CC ?= cc
+CFLAGS ?= -O2 -Wall -Wextra -fstack-protector-strong -D_FORTIFY_SOURCE=2 -Iinclude
+SRC = src/config.c src/log.c src/main.c src/service.c src/signals.c
+
+all: prinit
+
+prinit:
+	$(HOST_CC) $(CFLAGS) $(SRC) -o ../../build/prinit
+
+clean:
+	rm -f ../../build/prinit

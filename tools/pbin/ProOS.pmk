@@ -1,0 +1,26 @@
+# ProOS pbin Build File (GPL-3.0-or-later)
+CC ?= pcc
+HOST_CC ?= cc
+CFLAGS ?= -O2 -Wall -Wextra -fstack-protector-strong -D_FORTIFY_SOURCE=2 -Iinclude
+
+all: pld pnm pobjdump
+
+pld:
+	mkdir -p ../../build
+	$(HOST_CC) $(CFLAGS) src/pbin_common.c src/pld.c -o ../../build/pld
+
+pnm:
+	mkdir -p ../../build
+	$(HOST_CC) $(CFLAGS) src/pbin_common.c src/pnm.c -o ../../build/pnm
+
+pobjdump:
+	mkdir -p ../../build
+	$(HOST_CC) $(CFLAGS) src/pbin_common.c src/pobjdump.c -o ../../build/pobjdump
+
+check_ext:
+	$(HOST_CC) -O2 -Wall -Wextra -Werror -c -Iinclude src/disasm64.c src/pelf64_link.c pas/src/pelf_reloc_emit.c pas/src/rex64.c
+	rm -f *.o
+	@echo "[PASS] pbin extended modules compiled cleanly"
+
+clean:
+	rm -f ../../build/pld ../../build/pnm ../../build/pobjdump *.o

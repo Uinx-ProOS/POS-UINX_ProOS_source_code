@@ -1,0 +1,16 @@
+MAKE ?= pmake
+CC ?= pcc
+HOST_CC ?= cc
+CFLAGS ?= -O2 -Wall -Wextra -fstack-protector-strong -D_FORTIFY_SOURCE=2 -fPIC -fvisibility=hidden -Iinclude
+SRC = src/syscall.c src/version.c src/io.c src/proc.c src/mem.c
+
+all: test_app
+
+libplibc.so:
+	$(HOST_CC) $(CFLAGS) -shared $(SRC) -o libplibc.so
+
+test_app: libplibc.so
+	$(HOST_CC) -O2 -Wall -Wextra -Iinclude tests/test_app.c -L. -lplibc -ldl -Wl,-rpath,. -o test_app
+
+clean:
+	rm -f libplibc.so test_app

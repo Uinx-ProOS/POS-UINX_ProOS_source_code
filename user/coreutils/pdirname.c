@@ -1,0 +1,4 @@
+#include <stdio.h>
+#include <string.h>
+static void help(void){puts("Usage: pdirname [OPTION] NAME...\nOutput each NAME with its last non-slash component and trailing slashes removed.\n      --help     display this help and exit\n      --version  output version information and exit");}
+int main(int argc,char **argv){int nn=0;const char *names[64];for(int i=1;i<argc;i++){const char *a=argv[i];if(!strcmp(a,"--help")){help();return 0;}else if(!strcmp(a,"--version")){puts("pdirname (ProOS coreutils) 0.4.0-gnu");return 0;}else if(nn<64)names[nn++]=a;}if(!nn){fprintf(stderr,"pdirname: missing operand\n");return 1;}for(int i=0;i<nn;i++){char buf[1024];snprintf(buf,sizeof(buf),"%s",names[i]);size_t l=strlen(buf);while(l>1&&buf[l-1]=='/')buf[--l]='\0';char *s=strrchr(buf,'/');if(!s)puts(".");else if(s==buf)puts("/");else{*s='\0';puts(buf);}}return 0;}

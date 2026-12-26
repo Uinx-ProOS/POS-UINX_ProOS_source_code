@@ -1,0 +1,65 @@
+# ProOS Userspace Build File (GPL-3.0-or-later)
+CC ?= pcc
+HOST_CC ?= cc
+CFLAGS ?= -O2 -Wall -Wextra -fstack-protector-strong -D_FORTIFY_SOURCE=2
+
+all: psh pcat pwc pgrep phex pstrings pstat phead ptail pecho pseq pcp ptee pbasename pdirname pdate pwhich
+
+psh:
+	$(HOST_CC) $(CFLAGS) psh/psh.c -o ../build/user/psh
+
+pcat:
+	$(HOST_CC) $(CFLAGS) coreutils/pcat.c -o ../build/user/pcat
+
+pwc:
+	$(HOST_CC) $(CFLAGS) coreutils/pwc.c -o ../build/user/pwc
+
+pgrep:
+	$(HOST_CC) $(CFLAGS) coreutils/pgrep.c -o ../build/user/pgrep
+
+phex:
+	$(HOST_CC) $(CFLAGS) coreutils/phex.c -o ../build/user/phex
+
+pstrings:
+	$(HOST_CC) $(CFLAGS) coreutils/pstrings.c -o ../build/user/pstrings
+
+pstat:
+	$(HOST_CC) $(CFLAGS) coreutils/pstat.c -o ../build/user/pstat
+
+phead:
+	$(HOST_CC) $(CFLAGS) coreutils/phead.c -o ../build/user/phead
+
+ptail:
+	$(HOST_CC) $(CFLAGS) coreutils/ptail.c -o ../build/user/ptail
+
+pecho:
+	$(HOST_CC) $(CFLAGS) coreutils/pecho.c -o ../build/user/pecho
+
+pseq:
+	$(HOST_CC) $(CFLAGS) coreutils/pseq.c -o ../build/user/pseq
+
+pcp:
+	$(HOST_CC) $(CFLAGS) coreutils/pcp.c -o ../build/user/pcp
+
+ptee:
+	$(HOST_CC) $(CFLAGS) coreutils/ptee.c -o ../build/user/ptee
+
+pbasename:
+	$(HOST_CC) $(CFLAGS) coreutils/pbasename.c -o ../build/user/pbasename
+
+pdirname:
+	$(HOST_CC) $(CFLAGS) coreutils/pdirname.c -o ../build/user/pdirname
+
+pdate:
+	$(HOST_CC) $(CFLAGS) coreutils/pdate.c -o ../build/user/pdate
+
+pwhich:
+	$(HOST_CC) $(CFLAGS) coreutils/pwhich.c -o ../build/user/pwhich
+
+check_libs:
+	$(HOST_CC) -O2 -Wall -Wextra -Werror -c -Iinclude -Igui_compat/include -Ipsh_v2 libpro/*.c runtime/*.c sysd/*.c utils2/*.c psh_v2/*.c gui_compat/src/*.c
+	rm -f *.o
+	@echo "[PASS] user standalone libs compiled cleanly"
+
+clean:
+	rm -f ../build/user/* *.o

@@ -1,0 +1,5 @@
+#include <stdio.h>
+#include <string.h>
+#include <time.h>
+static void help(void){puts("Usage: pdate [OPTION]... [+FORMAT]\nDisplay the current time in the given FORMAT.\n  -u, --utc       print Coordinated Universal Time (UTC)\n  -R, --rfc-email output date and time in RFC 5322 format\n  -I, --iso-8601  output date in ISO 8601 format\n      --help      display this help and exit\n      --version   output version information and exit");}
+int main(int argc,char **argv){int utc=0;const char *fmt="%a %b %e %H:%M:%S %Z %Y";for(int i=1;i<argc;i++){const char *a=argv[i];if(!strcmp(a,"--help")){help();return 0;}else if(!strcmp(a,"--version")){puts("pdate (ProOS coreutils) 0.4.0-gnu");return 0;}else if(!strcmp(a,"-u")||!strcmp(a,"--utc"))utc=1;else if(!strcmp(a,"-R")||!strcmp(a,"--rfc-email"))fmt="%a, %d %b %Y %H:%M:%S %z";else if(!strcmp(a,"-I")||!strcmp(a,"--iso-8601"))fmt="%Y-%m-%d";else if(a[0]=='+')fmt=a+1;}time_t t=time(NULL);struct tm *tm=utc?gmtime(&t):localtime(&t);char out[256];strftime(out,sizeof(out),fmt,tm);puts(out);return 0;}

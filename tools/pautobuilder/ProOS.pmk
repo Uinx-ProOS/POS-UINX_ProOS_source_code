@@ -1,0 +1,12 @@
+CC ?= pcc
+HOST_CC ?= cc
+CFLAGS ?= -O2 -Wall -Wextra -fstack-protector-strong -D_FORTIFY_SOURCE=2 -Iinclude
+SRC = src/util.c src/autoscan.c src/autoconf.c src/automake.c src/configure.c src/builder.c src/main.c
+
+all: pautobuilder
+
+pautobuilder:
+	$(HOST_CC) $(CFLAGS) $(SRC) -o ../../build/pautobuilder
+
+clean:
+	rm -f ../../build/pautobuilder

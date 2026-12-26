@@ -1,0 +1,28 @@
+# ProOS Kernel Build File (GPL-3.0-or-later)
+TARGET ?= uinx-pro-x64-pelf
+TARGET_BITS ?= 64
+CC ?= ./build/host_tool/pcc
+AS ?= ./build/host_tool/pas
+LD ?= ./build/host_tool/pld
+HOST_CC ?= cc
+MOD_CFLAGS ?= -O2 -Wall -Wextra -Werror -Iinclude
+
+KERNEL_SRC = arch/x86_64/gdt64.c arch/x86_64/idt64.c arch/x86_64/vmm64.c mm/pmm64.c drivers/vga64.c drivers/serial64.c drivers/pic_pit64.c proc/sched64.c loader/pelf64.c core/prinit_builtin.c core/kernel64.c
+MOD_SRC = adv/*.c sys/*.c fs2/*.c net2/*.c net3/*.c xv6/*.c
+
+all: info
+
+info:
+	@echo "Proel kernel 0.3.0-x64 configured (Direct-prinit, linker64.ld, GPL-3.0-or-later)"
+	@echo "Standalone 64-bit subsystems ready: core/ adv/ sys/ drivers/ fs/ fs2/ net/ net2/ net3/ unix/ xv6/"
+
+check_mods:
+	mkdir -p ../build/kernel_mods
+	$(HOST_CC) $(MOD_CFLAGS) -c core/apic64.c core/gdt64.c core/idt64.c core/irq64.c core/kheap64.c core/pmm64.c core/timer64.c core/vmm64.c
+	$(HOST_CC) $(MOD_CFLAGS) -c drivers/ahci64.c drivers/kbd64.c drivers/mbr_gpt64.c drivers/nvme64.c drivers/pty64.c drivers/ramfs64.c drivers/uart64.c drivers/vga_tty64.c
+	$(HOST_CC) $(MOD_CFLAGS) -c $(MOD_SRC)
+	rm -f *.o
+	@echo "[PASS] kernel standalone modules compiled cleanly"
+
+clean:
+	rm -rf ../build/kernel_mods *.o

@@ -1,0 +1,19 @@
+TARGET ?= uinx-pro-x64-pelf
+EFI_TARGET ?= uinx-win-pe
+HOST_CC ?= cc
+PCC ?= ../../build/host_tool/pcc
+CFLAGS ?= -O2 -Wall -Wextra -fstack-protector-strong -D_FORTIFY_SOURCE=2 -Iinclude -Iefi
+
+all: test efi
+
+test:
+	$(HOST_CC) $(CFLAGS) src/prboot_main.c tests/prboot_check.c -o prboot_check
+	$(HOST_CC) $(CFLAGS) efi/prboot_efi.c efi/prboot_efi_test.c -o prboot_efi_test
+	./prboot_check
+	./prboot_efi_test
+
+efi:
+	[ -x "$(PCC)" ] && $(PCC) --target=$(EFI_TARGET) -m64 -S -o bootx64.asm efi/prboot_efi.c || echo "[PENDING] prboot_efi.c needs struct/typedef in pcc"
+
+clean:
+	rm -f prboot_check prboot_efi_test bootx64.asm BOOTX64.EFI

@@ -1,0 +1,13 @@
+TARGET ?= uinx-pro-x64-pelf
+CC ?= pcc
+HOST_CC ?= cc
+CFLAGS ?= -O2 -Wall -Wextra -fstack-protector-strong -D_FORTIFY_SOURCE=2 -Iinclude
+SRC = src/report.c src/scan_c.c src/scan_pmk.c src/main.c
+
+all: pbug
+
+pbug:
+	$(HOST_CC) $(CFLAGS) $(SRC) -o pbug
+
+clean:
+	rm -f pbug

@@ -1,0 +1,13 @@
+build/
+*.o
+*.a
+*.so
+*.pelf
+*.bak
+proos_*.sh
+boot/prboot/prboot_check
+boot/prboot/prboot_efi_test
+pbug/pbug
+plibc/test_app
+proel/proel_check
+tools/pvem/pvem

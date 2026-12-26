@@ -1,0 +1,15 @@
+MAKE ?= pmake
+CC ?= pcc
+HOST_CC ?= cc
+AS ?= pas
+LD ?= pld
+CFLAGS ?= -O2 -Wall -Wextra -fstack-protector-strong -D_FORTIFY_SOURCE=2 -Iinclude
+SRC = loader/pelf_loader.c core/syscall.c tests/proel_check.c
+
+all: proel_check
+
+proel_check:
+	$(HOST_CC) $(CFLAGS) $(SRC) -o proel_check
+
+clean:
+	rm -f proel_check

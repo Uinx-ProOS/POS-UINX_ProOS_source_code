@@ -1,0 +1,12 @@
+CC ?= pcc
+HOST_CC ?= cc
+CFLAGS ?= -O2 -Wall -Wextra -fstack-protector-strong -D_FORTIFY_SOURCE=2 -Iinclude
+SRC = src/vars.c src/parser.c src/exec.c src/main.c
+
+all: pmake
+
+pmake:
+	$(HOST_CC) $(CFLAGS) $(SRC) -o ../../build/pmake
+
+clean:
+	rm -f ../../build/pmake

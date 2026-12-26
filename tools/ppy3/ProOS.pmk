@@ -1,0 +1,12 @@
+CC ?= pcc
+HOST_CC ?= cc
+CFLAGS ?= -O2 -Wall -Wextra -fstack-protector-strong -D_FORTIFY_SOURCE=2 -Iinclude
+SRC = src/value.c src/interp.c src/main.c
+
+all: ppy3
+
+ppy3:
+	$(HOST_CC) $(CFLAGS) $(SRC) -o ../../build/ppy3
+
+clean:
+	rm -f ../../build/ppy3

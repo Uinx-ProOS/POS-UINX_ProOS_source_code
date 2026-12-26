@@ -1,0 +1,5 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+static void help(void){puts("Usage: pseq [OPTION]... LAST\n  or:  pseq [OPTION]... FIRST LAST\n  or:  pseq [OPTION]... FIRST INCREMENT LAST\n  -s, --separator=STRING  use STRING to separate numbers (default: \\n)\n      --help              display this help and exit\n      --version           output version information and exit");}
+int main(int argc,char **argv){const char *sep="\n";double nums[3];int nn=0;for(int i=1;i<argc;i++){const char *a=argv[i];if(!strcmp(a,"--help")){help();return 0;}else if(!strcmp(a,"--version")){puts("pseq (ProOS coreutils) 0.4.0-gnu");return 0;}else if(!strcmp(a,"-s")&&i+1<argc)sep=argv[++i];else if(!strncmp(a,"--separator=",12))sep=a+12;else if(nn<3)nums[nn++]=atof(a);}if(nn==0){fprintf(stderr,"pseq: missing operand\n");return 1;}double first=1,inc=1,last=nums[0];if(nn==2){first=nums[0];last=nums[1];}else if(nn==3){first=nums[0];inc=nums[1];last=nums[2];}if(inc==0){fprintf(stderr,"pseq: zero increment\n");return 1;}int printed=0;for(double v=first;inc>0?v<=last:v>=last;v+=inc){if(printed)fputs(sep,stdout);printf("%g",v);printed=1;}if(printed)putchar('\n');return 0;}
