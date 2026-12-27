@@ -1,4 +1,4 @@
-#include "pbase64.h"
+#include "../include/pbase64.h"
 
 size_t pbase64_encode(const uint8_t *in, size_t len, char *out, size_t out_sz) {
     static const char tbl[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";

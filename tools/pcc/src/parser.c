@@ -315,6 +315,13 @@ static Expr *parse_primary(void) {
     }
     if (cur.kind == TOK_LPAREN) {
         advance();
+        if (is_type_start()) {
+            char cast_type[64];
+            int cast_ptr = 0;
+            parse_type_spec(cast_type, &cast_ptr);
+            expect(TOK_RPAREN, "expected ')' after cast type");
+            return parse_primary();
+        }
         Expr *e = parse_expr();
         expect(TOK_RPAREN, "expected ')'");
         return e;
@@ -617,13 +624,26 @@ have_func_name:;
     Func *f = new_func(name, NULL);
     f->is_static = is_static;
 
-    if (cur.kind == TOK_VOID_KW) {
-        advance();
-    } else if (cur.kind != TOK_RPAREN) {
+    if (cur.kind != TOK_RPAREN) {
         for (;;) {
             char ptype[64];
             int pptr = 0;
             if (!parse_type_spec(ptype, &pptr)) die(cur.line, "expected parameter type");
+            if (strcmp(ptype, "void") == 0 && pptr == 0 && cur.kind == TOK_RPAREN && f->param_count == 0) {
+                break;
+            }
+            if (cur.kind == TOK_COMMA || cur.kind == TOK_RPAREN) {
+                /* Allow unnamed parameter in prototypes (e.g. int foo(int, const char *)) */
+                char tmp_name[64];
+                snprintf(tmp_name, sizeof(tmp_name), "_p%d", f->param_count);
+                if (f->param_count >= MAX_ARGS) die(cur.line, "too many parameters");
+                copy64(f->params[f->param_count], tmp_name);
+                copy64(f->param_types[f->param_count], ptype);
+                record_var_type(f->params[f->param_count], ptype);
+                f->param_count++;
+                if (cur.kind == TOK_COMMA) { advance(); continue; }
+                break;
+            }
             if (cur.kind != TOK_IDENT) die(cur.line, "expected parameter name");
             if (f->param_count >= MAX_ARGS) die(cur.line, "too many parameters");
             copy64(f->params[f->param_count], cur.text);

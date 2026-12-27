@@ -8,3 +8,12 @@
 
 ## v1.0-rc1
 - Added 80 kernel/userspace modules, `user/install_tools/`, and init-owned welcome banner with `psh $ `.
+
+## 1.1-rc1 (POS/UINX)
+- Renamed project branding to `professional operating system UINX distribution POS/UINX`.
+- Updated repository URL to `https://github.com/Uinx-ProOS/POS-UINX_ProOS_source_code`.
+- Self-hosting cutover in `ProOS.pmk` (zero host `cc`/`gcc`/`clang`/`as`/`ld`/`ar`/`pvem`, real TABs verified).
+- Added native POSIX archiver `par` (`tools/pbin/src/par.c`), `selfhost_driver`, and `sysv_emit64`.
+- Enabled x86-64 `bits 64`, `rax..r15`, REX prefix encoding, and 64-bit `push`/`pop` in `pas`.
+- Added C cast support, `void *` parameter fix, and freestanding `stddef.h`/`stdarg.h` in `pcc`/`ptlibc`.
+- Added `x86`/`ARM64` portability guards for `io64.h` and kernel inline asm.

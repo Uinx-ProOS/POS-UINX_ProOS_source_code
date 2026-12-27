@@ -1,4 +1,4 @@
-#include "pglob.h"
+#include "../include/pglob.h"
 
 int pglob_match(const char *pattern, const char *text) {
     const char *star = 0, *ss = text;

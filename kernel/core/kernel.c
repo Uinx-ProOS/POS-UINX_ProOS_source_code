@@ -13,6 +13,14 @@ void kernel_main(uint32_t magic, uint32_t mboot_addr) {
     pmm_init(32768, (uint32_t)&_kernel_end);
     vga_puts("[proKernel] PMM free frames (4KB): "); vga_put_dec(pmm_free_count()); vga_puts("\n");
     vga_puts("[proKernel] Next stage: VMM + int 0x80 + PELF loader -> prinit (PID 1)\n");
+
+#if defined(__x86_64__) || defined(__i386__) /* FIX4_ARCH_GUARD */
     __asm__ volatile("sti");
-    for (;;) __asm__ volatile("hlt");
+#endif
+
+    for (;;)
+#if defined(__x86_64__) || defined(__i386__) /* FIX4_ARCH_GUARD */
+ __asm__ volatile("hlt");
+#endif
+
 }

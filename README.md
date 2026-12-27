@@ -1,3 +1,5 @@
+# professional operating system UINX distribution POS/UINX
+
 # ProOS (v1.0-rc1)
 
 
@@ -7,7 +9,7 @@
 - **Init-owned welcome banner (`prinit`)** handing off to `psh $ `:
   ```text
   Welcome to pro OS, it is UINX-like, you can run pcc, and more toolkit
-  Get to https://github.com/Uinx-ProOS/ProOS-source-code for more information
+  Get to https://github.com/Uinx-ProOS/POS-UINX_ProOS_source_code for more information
   psh $
   ```
 - **Native toolchain:** `pcc`, `pas`, `pld`, `pnm`, `pobjdump`, `pmake`, `pautobuilder`, `ptlibc`, `prinit`, `ppy3`.

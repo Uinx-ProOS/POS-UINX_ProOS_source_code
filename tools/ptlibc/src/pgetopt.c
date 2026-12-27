@@ -1,4 +1,4 @@
-#include "pgetopt.h"
+#include "../include/pgetopt.h"
 
 void pgetopt_init(pgetopt_t *g) {
     g->optind = 1;

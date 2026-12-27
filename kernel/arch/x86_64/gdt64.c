@@ -94,6 +94,10 @@ void gdt64_init(void) {
 
     gdtr64.limit = sizeof(gdt64) - 1;
     gdtr64.base  = (uint64_t)(uintptr_t)gdt64;
+
+#if defined(__x86_64__) || defined(__i386__) /* FIX4_ARCH_GUARD */
     __asm__ volatile("lgdt %0" : : "m"(gdtr64));
+#endif
+
     __asm__ volatile("mov $0x28, %%ax; ltr %%ax" : : : "rax");
 }

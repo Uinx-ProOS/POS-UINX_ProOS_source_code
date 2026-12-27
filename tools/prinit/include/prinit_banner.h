@@ -1,3 +1,4 @@
+#define PROOS_FULL_NAME "professional operating system UINX distribution POS/UINX"
 /*
  * ProOS Init (prinit) Welcome Banner
  * License: GNU GPL v3.0 (GPL-3.0-or-later)
@@ -8,7 +9,7 @@
 #include <stdio.h>
 
 #define PROOS_INIT_LINE1 "Welcome to pro OS, it is UINX-like, you can run pcc, and more toolkit "
-#define PROOS_INIT_LINE2 "Get to https://github.com/Uinx-ProOS/ProOS-source-code for more information "
+#define PROOS_INIT_LINE2 "Get to https://github.com/Uinx-ProOS/POS-UINX_ProOS_source_code for more information "
 #define PROOS_PSH_PROMPT "psh $ "
 
 static inline void prinit_print_welcome(void) {

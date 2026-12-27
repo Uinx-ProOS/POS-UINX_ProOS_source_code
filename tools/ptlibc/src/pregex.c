@@ -1,4 +1,4 @@
-#include "pregex.h"
+#include "../include/pregex.h"
 
 static int match_here(const char *re, const char *txt);
 

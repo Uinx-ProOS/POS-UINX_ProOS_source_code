@@ -1,3 +1,4 @@
+#include "pelf_reloc_emit.h"
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -12,6 +13,7 @@ static void run_pass(const char *path, int p, int default_bits) {
     FILE *fp = fopen(path, "r");
     if (!fp) { perror(path); exit(1); }
     g_asm.pass = p;
+    if (p == 2) pelf_reloc_reset();
     g_asm.pc = 0;
     g_asm.org_addr = 0;
     g_asm.bits = default_bits;
@@ -25,19 +27,40 @@ static void run_pass(const char *path, int p, int default_bits) {
 }
 
 static void write_pelf(const char *path, uint32_t type) {
-    FILE *out = fopen(path, "wb");
-    if (!out) { perror(path); exit(1); }
-
     uint32_t exp_count = 0;
     for (int i = 0; i < sym_count(); i++) {
         const char *name = NULL; uint32_t addr = 0;
         sym_get(i, &name, &addr);
         if (name[0] != '.') exp_count++;
     }
-
     uint32_t entry = g_asm.org_addr;
-    if (!sym_find("_start", &entry)) sym_find("main", &entry);
+    sym_find("main", &entry);
+    sym_find("_start", &entry);
 
+    if (pelf_reloc_count() > 0) {
+        PelfSym syms[MAX_LABELS];
+        uint32_t sc = 0;
+        for (int i = 0; i < sym_count() && sc < MAX_LABELS; i++) {
+            const char *name = NULL; uint32_t addr = 0;
+            sym_get(i, &name, &addr);
+            if (name[0] == '.') continue;
+            memset(&syms[sc], 0, sizeof(syms[sc]));
+            strncpy(syms[sc].name, name, PELF_NAME_MAX - 1);
+            syms[sc].value = addr;
+            syms[sc].flags = 1;
+            sc++;
+        }
+        if (pelf_write_v2_file(path, type, (uint32_t)g_asm.bits, entry,
+                               g_asm.outbuf, g_asm.out_len, syms, sc) != 0) {
+            perror(path); exit(1);
+        }
+        printf("pas: assembled PELF v2 (%u bytes code, %u syms, %u relocs, %d-bit) -> %s\n",
+               g_asm.out_len, sc, pelf_reloc_count(), g_asm.bits, path);
+        return;
+    }
+
+    FILE *out = fopen(path, "wb");
+    if (!out) { perror(path); exit(1); }
     PelfHeader hdr;
     hdr.magic     = PELF_MAGIC;
     hdr.version   = 1;
@@ -47,19 +70,17 @@ static void write_pelf(const char *path, uint32_t type) {
     hdr.code_off  = (uint32_t)sizeof(PelfHeader);
     hdr.code_size = g_asm.out_len;
     hdr.sym_count = exp_count;
-
     fwrite(&hdr, 1, sizeof(hdr), out);
     fwrite(g_asm.outbuf, 1, g_asm.out_len, out);
-
     for (int i = 0; i < sym_count(); i++) {
         const char *name = NULL; uint32_t addr = 0;
         sym_get(i, &name, &addr);
         if (name[0] == '.') continue;
         PelfSym sym;
         memset(&sym, 0, sizeof(sym));
-        snprintf(sym.name, sizeof(sym.name), "%.31s", name);
+        strncpy(sym.name, name, PELF_NAME_MAX - 1);
         sym.value = addr;
-        sym.flags = 1; /* global */
+        sym.flags = 1;
         fwrite(&sym, 1, sizeof(sym), out);
     }
     fclose(out);

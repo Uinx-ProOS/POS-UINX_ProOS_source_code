@@ -1,4 +1,4 @@
-#include "pmath.h"
+#include "../include/pmath.h"
 
 double p_fabs(double x) { return x < 0.0 ? -x : x; }
 

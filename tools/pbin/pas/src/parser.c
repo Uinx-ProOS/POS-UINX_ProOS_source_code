@@ -1,3 +1,5 @@
+#include "pelf_reloc_emit.h"
+#include <ctype.h>
 #include <ctype.h>
 #include <stdio.h>
 #include <string.h>
@@ -82,7 +84,7 @@ void parse_line(char *raw) {
 
     if (str_eq_ci(mnem, "bits")) {
         int b = (int)eval_expr(args);
-        if (b != 16 && b != 32) die("bits must be 16 or 32");
+        if (b != 16 && b != 32 && b != 64) die("bits must be 16, 32, or 64");
         g_asm.bits = b;
         return;
     }
@@ -152,21 +154,35 @@ void parse_line(char *raw) {
     }
     if (str_eq_ci(mnem, "push")) {
         const RegDef *r = find_reg(args);
-        if (!r || r->size == 1) die("push requires 16/32-bit register");
+        if (!r || r->size == 1) die("push requires 16/32/64-bit register");
         emit_size_prefix(r->size);
-        emit8((uint8_t)(0x50 + r->id));
+        if (g_asm.bits == 64 && r->id >= 8) emit8(0x41);
+        emit8((uint8_t)(0x50 + (r->id & 7)));
         return;
     }
     if (str_eq_ci(mnem, "pop")) {
         const RegDef *r = find_reg(args);
-        if (!r || r->size == 1) die("pop requires 16/32-bit register");
+        if (!r || r->size == 1) die("pop requires 16/32/64-bit register");
         emit_size_prefix(r->size);
-        emit8((uint8_t)(0x58 + r->id));
+        if (g_asm.bits == 64 && r->id >= 8) emit8(0x41);
+        emit8((uint8_t)(0x58 + (r->id & 7)));
         return;
     }
     if (str_eq_ci(mnem, "jmp") || str_eq_ci(mnem, "call")) {
         emit8(str_eq_ci(mnem, "jmp") ? 0xE9 : 0xE8);
-        uint32_t target = (uint32_t)eval_expr(args);
+        uint32_t target = 0;
+        int is_ident = (args[0] == '_' || isalpha((unsigned char)args[0]));
+        for (const char *q = args; is_ident && *q; q++) {
+            if (!(*q == '_' || isalnum((unsigned char)*q))) is_ident = 0;
+        }
+        if (g_asm.bits != 16 && is_ident && !sym_find(args, &target)) {
+            if (g_asm.pass == 2) {
+                pelf_reloc_add(g_asm.out_len, PELF_RELOC_REL32, -4, args);
+            }
+            emit32(0);
+            return;
+        }
+        target = (uint32_t)eval_expr(args);
         if (g_asm.bits == 16) emit16((uint16_t)((int32_t)target - (int32_t)(g_asm.pc + 2)));
         else emit32((uint32_t)((int32_t)target - (int32_t)(g_asm.pc + 4)));
         return;

@@ -39,5 +39,9 @@ void idt64_init(void) {
     for (int i = 0; i < 256; i++) idt64_set_gate(i, def, 0x8E);
     idtr64.limit = sizeof(idt64) - 1;
     idtr64.base  = (uint64_t)(uintptr_t)idt64;
+
+#if defined(__x86_64__) || defined(__i386__) /* FIX4_ARCH_GUARD */
     __asm__ volatile("lidt %0" : : "m"(idtr64));
+#endif
+
 }

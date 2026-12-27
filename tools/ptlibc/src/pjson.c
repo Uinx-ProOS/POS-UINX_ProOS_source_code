@@ -1,4 +1,4 @@
-#include "pjson.h"
+#include "../include/pjson.h"
 
 int pjson_count_tokens(const char *s) {
     int count = 0;
